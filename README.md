@@ -1,3 +1,7 @@
+<p align="center">
+  <a href="README.md">English</a> | <a href="README.ko.md">한국어</a>
+</p>
+
 <h1 align="center">AIS Traffic Model</h1>
 
 <p align="center">A model evolution study for forecasting short-term maritime traffic from AIS grid sequences.</p>
@@ -7,10 +11,6 @@
   <img src="https://img.shields.io/badge/TensorFlow-2.15-orange.svg" alt="TensorFlow 2.15">
   <img src="https://img.shields.io/badge/Forecasting-spatiotemporal-green.svg" alt="Spatiotemporal forecasting">
   <img src="https://img.shields.io/badge/Models-v1%20%E2%86%92%20v16-purple.svg" alt="Models v1 to v16">
-</p>
-
-<p align="center">
-  <a href="README.md">English</a> | <a href="README.ko.md">한국어</a>
 </p>
 
 AIS Traffic Model focuses on the modeling side of short-term maritime traffic forecasting. It documents how AIS inflow/outflow grids were converted into supervised time-series samples, how model architectures evolved from ConvLSTM baselines to gated spatial U-Net variants, and how each version was evaluated on actual traffic grids.
