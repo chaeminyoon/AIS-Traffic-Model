@@ -21,6 +21,7 @@ venv/
 *.db
 *.sqlite
 *.log
+.tile-cache/
 
 # OS/editor
 .DS_Store

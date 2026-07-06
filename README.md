@@ -151,6 +151,10 @@ model = create_short_term_model(
 
 ## Actual vs Predicted
 
-The final check is whether the predicted traffic grid resembles the real traffic grid after inverse transform and serving-style thresholding. The comparison below shows actual inflow/outflow patterns next to the model prediction and error view.
+The final check is whether the predicted traffic grid resembles the real traffic grid after inverse transform and serving-style thresholding. The GIF below overlays actual, predicted, and error density on the same satellite basemap so the temporal similarity can be inspected frame by frame.
 
-![Actual vs predicted traffic grid comparison](media/05_prediction_comparison.png)
+![Satellite overlay actual vs predicted timeline](media/v16_inflow_satellite_overlay_timeline.gif)
+
+Grid-only comparison:
+
+![Actual vs predicted traffic grid timeline](media/v16_inflow_actual_vs_predicted_timeline.gif)

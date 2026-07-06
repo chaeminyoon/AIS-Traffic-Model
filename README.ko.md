@@ -126,6 +126,10 @@ pip install -e '.[train]'
 
 ## 실제값 vs 예측값
 
-마지막 확인은 inverse transform과 serving-style thresholding 이후, 예측된 traffic grid가 실제 traffic grid와 얼마나 비슷한지 보는 것입니다. 아래 비교는 실제 inflow/outflow pattern, 모델 예측, error view를 함께 보여줍니다.
+마지막 확인은 inverse transform과 serving-style thresholding 이후, 예측된 traffic grid가 실제 traffic grid와 얼마나 비슷한지 보는 것입니다. 아래 GIF는 실제값, 예측값, error density를 같은 위성 배경 위에 올려 시간 흐름에 따른 유사도를 frame 단위로 볼 수 있게 만든 결과입니다.
 
-![Actual vs predicted traffic grid comparison](media/05_prediction_comparison.png)
+![Satellite overlay actual vs predicted timeline](media/v16_inflow_satellite_overlay_timeline.gif)
+
+Grid-only comparison:
+
+![Actual vs predicted traffic grid timeline](media/v16_inflow_actual_vs_predicted_timeline.gif)
