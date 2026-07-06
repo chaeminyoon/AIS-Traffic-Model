@@ -45,6 +45,14 @@ Output:      66 x 66 x 2
 | v10-v13 | Spatial U-Net family | 120 files | Streaming data, holdout sample, mask/time channels, gated decoder |
 | v14-v16 | Larger-data experiments | 365-file setting | 더 큰 학습 규모, gated U-Net, deeper ConvLSTM, SSIM monitor |
 
+## 회고
+
+첫 번째 모델은 최종 답을 찾기 위한 모델이라기보다, 66x66 grid 표현이 실제로 단기 교통 흐름을 학습할 수 있는지 확인하는 기준점이었습니다. 그 다음부터는 하나씩 질문을 세워 실험했습니다. 시간 attention이 도움이 되는지, sparse traffic cell을 별도 신호로 다뤄야 하는지, 단순 decoder보다 공간 구조를 보존하는 구조가 필요한지, 더 큰 데이터로 가면 어떤 architecture가 살아남는지 확인했습니다.
+
+가장 크게 배운 점은 이 문제가 일반적인 dense image regression이라기보다 sparse spatiotemporal map prediction에 가깝다는 점입니다. loss가 줄어도 실제 통항 cell을 잘못 짚으면 좋은 예측이라고 보기 어려웠습니다. 그래서 실제값으로 복원한 grid 기준 평가, occupancy F1, SSIM이 단순 training loss보다 더 중요한 판단 기준이 되었습니다.
+
+최종 `v16`은 한 번에 나온 모델이 아니라 이런 실험의 누적 결과입니다. gated spatial U-Net은 route 구조를 보존했고, occupancy-volume head는 sparse traffic 여부를 명시적으로 학습하게 했고, mask/time channel은 항로와 시간대 prior를 넣어주었고, SSIM 기반 선택은 실제 교통 패턴과 더 비슷한 map을 고르게 만들었습니다.
+
 ## 현재 최고 모델
 
 실험군의 production candidate는 `v16`입니다.
@@ -74,15 +82,11 @@ Output:      66 x 66 x 2
 
 `v16`은 R2와 SSIM에서 가장 강했고, `v15`는 occupancy F1에서 가장 강했습니다. `v16`은 F1을 거의 유지하면서 전체 구조적 적합도를 가장 높인 모델입니다.
 
-## 시각 자료
+## Architecture And Training
 
 | Model architecture | Training convergence |
 |---|---|
 | ![Model architecture](media/03_model_architecture.png) | ![Training convergence](media/04_training_analysis.png) |
-
-| Prediction comparison |
-|---|
-| ![Prediction comparison](media/05_prediction_comparison.png) |
 
 ## 저장소 구조
 
@@ -119,3 +123,9 @@ pip install -e '.[train]'
 - [Lessons learned](docs/lessons_learned.md)
 - [Model metrics CSV](reports/model_metrics.csv)
 - [Improvement summary JSON](reports/improvement_summary.json)
+
+## 실제값 vs 예측값
+
+마지막 확인은 inverse transform과 serving-style thresholding 이후, 예측된 traffic grid가 실제 traffic grid와 얼마나 비슷한지 보는 것입니다. 아래 비교는 실제 inflow/outflow pattern, 모델 예측, error view를 함께 보여줍니다.
+
+![Actual vs predicted traffic grid comparison](media/05_prediction_comparison.png)

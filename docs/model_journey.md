@@ -36,17 +36,25 @@ The task is next-step forecasting on sparse AIS traffic grids.
 
 The early baseline proved that a compact ConvLSTM decoder could learn short-term traffic structure. The flattened ReLU baseline produced the weakest spatial metrics and became a useful lower bound for later improvement claims.
 
+In retrospect, this phase was valuable because it kept the first question small. Before tuning architecture details, the project needed to confirm that AIS inflow/outflow arrays could be framed as a next-grid prediction problem at all. `v1` gave that confidence. `v3` then showed what happened when too much spatial and temporal structure was flattened away.
+
 ### v4 to v9: Attention and sparse-grid losses
 
 The main question was whether better temporal attention and sparse-aware losses could improve occupancy prediction. BCE-style occupancy pressure helped F1 substantially, while Tversky did not produce the best balance for this data. CBAM improved outflow MAE and sparse overlap but did not become the final architecture.
+
+This was the phase where the metric problem became obvious. A lower loss did not always mean the model placed traffic in the right cells. The grid was sparse, so false positives in empty water and missed occupied cells mattered a lot. The occupancy-volume experiments were important even when they were not final, because they changed the modeling mindset from "predict a dense image" to "predict where traffic exists and how much volume it carries."
 
 ### v10 to v13: Preserving spatial structure
 
 The U-Net family kept spatial structure through downsampling, bottleneck, skip connections, and upsampling. This was important because traffic is not only a scalar time-series problem; route geometry and local neighboring cells matter.
 
+This phase was the architectural turning point. Earlier attention models could summarize time, but they still struggled to preserve route-shaped spatial patterns. The U-Net decoder gave the model a way to combine local detail with wider spatial context. Adding mask and time channels also made the input closer to the real process: ships follow recurring routes, and traffic has time-of-day rhythm.
+
 ### v14 to v16: Scaling data and selecting by structure
 
 The larger-data experiments moved the model toward more stable spatial maps. `v15` achieved the best occupancy F1. `v16` added a second ConvLSTM layer and monitored `val_ssim`, producing the best R2 and SSIM while keeping F1 close to `v15`.
+
+The last phase was less about adding a flashy block and more about choosing the right tradeoff. `v15` was strongest at occupancy F1, so it was better at matching occupied cells. `v16` was strongest at R2 and SSIM, so its predicted maps were closer to the actual traffic structure overall. For this project, that broader structural fit made `v16` the better final candidate.
 
 ## Final Interpretation
 

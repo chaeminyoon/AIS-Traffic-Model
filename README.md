@@ -45,6 +45,14 @@ The final experiments use five input channels:
 | v10-v13 | Spatial U-Net family | 120 files | Streaming data, holdout samples, mask/time channels, gated decoder |
 | v14-v16 | Larger-data experiments | 365-file setting | Larger training regime, gated U-Net, deeper ConvLSTM, SSIM monitor |
 
+## Retrospective
+
+The first working model was not designed as a final answer. It was a stable baseline that proved the grid representation could learn short-term traffic movement. After that, the work became a sequence of questions: whether temporal attention could improve the forecast, whether sparse traffic cells needed a separate learning signal, whether preserving spatial structure mattered more than adding dense layers, and whether a larger data regime would change the best architecture.
+
+The most important lesson was that this problem behaves less like ordinary dense image regression and more like sparse spatiotemporal map prediction. A model could reduce loss while still putting traffic in the wrong cells. That made actual-grid evaluation, occupancy F1, and SSIM more useful than looking at training loss alone.
+
+The final `v16` model came from that path rather than from a single jump. The gated spatial U-Net kept the route structure visible, the occupancy-volume head made sparse traffic explicit, the mask/time channels added prior context, and SSIM-based selection favored maps that looked closer to the real traffic pattern.
+
 ## Current Best Model
 
 The production candidate from the experiment set is `v16`.
@@ -74,15 +82,11 @@ Metrics are calculated after inverse-transforming predictions and labels back to
 
 `v16` reached the best R2 and SSIM. `v15` produced the strongest occupancy F1, while `v16` stayed close and offered the best overall structural fit.
 
-## Visuals
+## Architecture And Training
 
 | Model architecture | Training convergence |
 |---|---|
 | ![Model architecture](media/03_model_architecture.png) | ![Training convergence](media/04_training_analysis.png) |
-
-| Prediction comparison |
-|---|
-| ![Prediction comparison](media/05_prediction_comparison.png) |
 
 ## Repository Layout
 
@@ -144,3 +148,9 @@ model = create_short_term_model(
 - [Lessons learned](docs/lessons_learned.md)
 - [Model metrics CSV](reports/model_metrics.csv)
 - [Improvement summary JSON](reports/improvement_summary.json)
+
+## Actual vs Predicted
+
+The final check is whether the predicted traffic grid resembles the real traffic grid after inverse transform and serving-style thresholding. The comparison below shows actual inflow/outflow patterns next to the model prediction and error view.
+
+![Actual vs predicted traffic grid comparison](media/05_prediction_comparison.png)
