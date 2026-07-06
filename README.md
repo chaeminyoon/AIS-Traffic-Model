@@ -149,6 +149,22 @@ model = create_short_term_model(
 - [Model metrics CSV](reports/model_metrics.csv)
 - [Improvement summary JSON](reports/improvement_summary.json)
 
+## Result Interpretation
+
+The best overall model was `v16`. It produced the strongest R2 (`0.4972`) and SSIM (`0.7751`), which means it gave the best global fit and the most similar spatial traffic-map structure. `v15` was the best occupancy model with F1 `0.5608`, but `v16` stayed close at `0.5485` while improving the broader map quality.
+
+The main improvements came from different model decisions. Multi-head attention helped the model use the recent time window more selectively. BCE-style sparse occupancy pressure improved whether traffic cells were detected at all. The spatial U-Net decoder preserved route-shaped structure better than flattened or pooled decoders. The gated occupancy-volume head made the model learn "where traffic exists" and "how much traffic exists" separately. The route mask and time channels added useful prior context, and selecting by `val_ssim` favored predictions that looked closer to the real traffic map.
+
+| Stage | What helped | Performance signal |
+|---|---|---|
+| `v1` | ConvLSTM plus last-frame context made the first stable grid forecast possible. | Strong baseline before larger architectural changes. |
+| `v3` | Flattened baseline simplified the problem enough to expose the lower bound. | Lowest R2, SSIM, and F1; useful as the weakest comparator. |
+| `v4-v9` | Temporal multi-head attention and sparse BCE losses improved occupied-cell detection. | `v6`/`v9` raised F1 sharply, and `v9` gave the best outflow MAE. |
+| `v10-v13` | Spatial U-Net, mask/time channels, and gated output preserved route-shaped structure. | R2 and SSIM improved on larger holdout samples. |
+| `v14-v16` | Larger data, gated U-Net, deeper ConvLSTM, and SSIM monitoring balanced occupancy and map structure. | `v15` reached best F1; `v16` reached best R2 and SSIM. |
+
+Frame-level error was not uniform. In the v16 timeline, the largest combined MAE spikes appeared around frames `5`, `18`, `31`, and `49`; the last 10-frame block also had the lowest average correlation and R2. These are likely moments where sparse traffic appears or shifts quickly around route boundaries, port approaches, or coastal cells. In those cases a small spatial offset can look minor visually, but it increases MAE/RMSE because the true and predicted occupied cells no longer overlap exactly.
+
 ## Actual vs Predicted
 
 The final check is whether the predicted traffic grid resembles the real traffic grid after inverse transform and serving-style thresholding. The GIF below overlays actual, predicted, and error density on the same satellite basemap so the temporal similarity can be inspected frame by frame.
