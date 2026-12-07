@@ -72,13 +72,15 @@ The production candidate from the experiment set is `v16`.
 
 Metrics are calculated after inverse-transforming predictions and labels back to the original AIS traffic scale. The serving threshold is then applied before comparing actual and predicted grids.
 
-| Metric | Worst | Best | v16 | v16 vs worst |
-|---|---:|---:|---:|---:|
-| R2 | v3 `0.0511` | v16 `0.4972` | `0.4972` | `+873.8%` |
-| SSIM | v3 `0.5550` | v16 `0.7751` | `0.7751` | `+39.6%` |
-| Occupancy F1 | v3 `0.1653` | v15 `0.5608` | `0.5485` | `+231.7%` |
-| Inflow MAE | v7 `0.0508` | v11 `0.0232` | `0.0398` | `+21.6%` reduction |
-| Outflow MAE | v11 `0.0759` | v9 `0.0191` | `0.0300` | `+60.5%` reduction |
+| Metric | v1 (ConvLSTM) | Worst (lower bound) | Best | v16 | v16 vs v1 | v16 vs worst |
+|---|---:|---:|---:|---:|---:|---:|
+| R2 | `0.3475` | v3 `0.0511` | v16 `0.4972` | `0.4972` | `+43.1%` | `+873.8%` |
+| SSIM | `0.7200` | v3 `0.5550` | v16 `0.7751` | `0.7751` | `+7.6%` | `+39.6%` |
+| Occupancy F1 | `0.3246` | v3 `0.1653` | v15 `0.5608` | `0.5485` | `+69.0%` | `+231.7%` |
+| Inflow MAE | `0.0402` | v7 `0.0508` | v11 `0.0232` | `0.0398` | `+1.0%` | `+21.6%` reduction |
+| Outflow MAE | `0.0260` | v11 `0.0759` | v9 `0.0191` | `0.0300` | `-15.4%` | `+60.5%` reduction |
+
+> Note: `v1`–`v9` were evaluated on `10` holdout samples (`14`-file regime) whereas `v10`–`v16` were evaluated on `60` holdout samples (`120`/`365`-file regime); `v3` is the 3-epoch flatten lower bound.
 
 `v16` reached the best R2 and SSIM. `v15` produced the strongest occupancy F1, while `v16` stayed close and offered the best overall structural fit.
 
