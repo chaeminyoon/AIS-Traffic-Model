@@ -77,8 +77,8 @@ Metrics are calculated after inverse-transforming predictions and labels back to
 | R2 | `0.3475` | v3 `0.0511` | v16 `0.4972` | `0.4972` | `+43.1%` | `+873.8%` |
 | SSIM | `0.7200` | v3 `0.5550` | v16 `0.7751` | `0.7751` | `+7.6%` | `+39.6%` |
 | Occupancy F1 | `0.3246` | v3 `0.1653` | v15 `0.5608` | `0.5485` | `+69.0%` | `+231.7%` |
-| Inflow MAE | `0.0402` | v7 `0.0508` | v11 `0.0232` | `0.0398` | `+1.0%` | `+21.6%` reduction |
-| Outflow MAE | `0.0260` | v11 `0.0759` | v9 `0.0191` | `0.0300` | `-15.4%` | `+60.5%` reduction |
+| Inflow MAE | `0.0402` | v7 `0.0508` | v11 `0.0232` | `0.0398` | `1.0%` lower | `21.6%` lower |
+| Outflow MAE | `0.0260` | v11 `0.0759` | v9 `0.0191` | `0.0300` | `15.4%` higher | `60.5%` lower |
 
 > Note: `v1`–`v9` were evaluated on `10` holdout samples (`14`-file regime) whereas `v10`–`v16` were evaluated on `60` holdout samples (`120`/`365`-file regime); `v3` is the 3-epoch flatten lower bound.
 
